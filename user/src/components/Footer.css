@@ -1,55 +1,37 @@
 /* =========================================
    BREWHUB FOOTER
 ========================================= */
-
 .footer {
   width: 100%;
-
   margin-top: 50px;
-
   background: linear-gradient(135deg, #29152a 0%, #351a31 50%, #241523 100%);
-
   color: #ffffff;
-
   font-family: "Poppins", sans-serif;
-
   box-sizing: border-box;
 }
-
 /* =========================================
    FOOTER CONTAINER
 ========================================= */
-
 .footer-container {
   width: 90%;
-
   max-width: 1250px;
-
   margin: auto;
-
   padding: 65px 0 50px;
-
   display: grid;
-
   grid-template-columns:
     1.6fr
     1fr
     1fr
     1.2fr;
-
   gap: 55px;
-
   box-sizing: border-box;
 }
-
 /* =========================================
    COMMON SECTION
 ========================================= */
-
 .footer-section {
   min-width: 0;
 }
-
 .footer-section h3 {
   position: relative;
 

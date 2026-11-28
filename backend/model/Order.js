@@ -41,6 +41,22 @@ const OrderSchema = new mongoose.Schema(
       type: String,
       default: "Pending",
     },
+
+    deliveryType: {
+      type: String,
+      enum: ["Home Delivery", "Cafe Pickup"],
+      default: "Home Delivery",
+    },
+
+    pincode: {
+      type: String,
+      default: "",
+    },
+
+    landmark: {
+      type: String,
+      default: "",
+    },
   },
   {
     timestamps: true,

@@ -10,6 +10,11 @@ function Contact() {
     phone: "",
     message: "",
   });
+  const cafeAddress = "Belluno, Vesu, Surat, Gujarat 394210";
+
+  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+    cafeAddress,
+  )}`;
 
   const handleChange = (e) => {
     setFormData({
@@ -244,7 +249,14 @@ function Contact() {
               beautiful moments.
             </p>
 
-            <button className="direction-btn">Get Directions →</button>
+            <a
+              href={directionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="direction-btn"
+            >
+              Get Directions <span aria-hidden="true">↗</span>
+            </a>
           </div>
         </div>
       </section>

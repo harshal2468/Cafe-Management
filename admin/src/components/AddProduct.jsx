@@ -11,19 +11,13 @@ function AddProduct() {
   const [description, setDescription] = useState("");
   const [rate, setRate] = useState("");
   const [photo, setPhoto] = useState(null);
-  const [status, setStatus] = useState("");
 
-  // =========================
   // POPUP MESSAGE
-  // =========================
+  const [showPopup, setShowPopup] = useState(false);
+  const [popupMessage, setPopupMessage] = useState("");
+  const [popupSuccess, setPopupSuccess] = useState(false);
 
-  const [message, setMessage] = useState("");
-  const [messageType, setMessageType] = useState("");
-
-  // =========================
-  // CATEGORY MASTER SE DATA FETCH
-  // =========================
-
+  // CATEGORY DATA FETCH
   useEffect(() => {
     fetch("http://localhost:5000/api/category")
       .then((response) => {
@@ -37,30 +31,15 @@ function AddProduct() {
       .catch((error) => {
         console.log("Category Error:", error);
 
-        setMessage("Unable to load categories.");
-        setMessageType("error");
-
-        setTimeout(() => {
-          setMessage("");
-          setMessageType("");
-        }, 3000);
+        setPopupMessage("Unable to load categories.");
+        setPopupSuccess(false);
+        setShowPopup(true);
       });
   }, []);
 
-  // =========================
   // INSERT PRODUCT
-  // =========================
-
   const insertProduct = async (e) => {
     e.preventDefault();
-
-    // Clear old message
-    setMessage("");
-    setMessageType("");
-
-    // =========================
-    // FORM DATA
-    // =========================
 
     const formData = new FormData();
 
@@ -75,17 +54,11 @@ function AddProduct() {
       formData.append("photo", photo);
     }
 
-    formData.append("status", status);
-
     try {
       const response = await fetch("http://localhost:5000/api/product", {
         method: "POST",
         body: formData,
       });
-
-      // =========================
-      // READ SERVER RESPONSE
-      // =========================
 
       const responseText = await response.text();
 
@@ -101,18 +74,13 @@ function AddProduct() {
 
       console.log("Server Response:", data);
 
-      // =========================
       // SUCCESS
-      // =========================
-
       if (response.ok) {
-        setMessage(data.message || "Product added successfully!");
-        setMessageType("success");
+        setPopupMessage(data.message || "Product added successfully!");
+        setPopupSuccess(true);
+        setShowPopup(true);
 
-        // =========================
         // RESET FORM
-        // =========================
-
         setProductid("");
         setCategoryid("");
         setPname("");
@@ -120,54 +88,30 @@ function AddProduct() {
         setDescription("");
         setRate("");
         setPhoto(null);
-        setStatus("");
 
-        // Reset file input
         const photoInput = document.getElementById("photo");
 
         if (photoInput) {
           photoInput.value = "";
         }
-
-        // =========================
-        // HIDE SUCCESS POPUP
-        // =========================
-
-        setTimeout(() => {
-          setMessage("");
-          setMessageType("");
-        }, 2500);
       }
 
-      // =========================
-      // ERROR FROM SERVER
-      // =========================
+      // ERROR
       else {
-        setMessage(data.message || "Unable to add product.");
-        setMessageType("error");
-
-        setTimeout(() => {
-          setMessage("");
-          setMessageType("");
-        }, 3000);
+        setPopupMessage(data.message || "Unable to add product.");
+        setPopupSuccess(false);
+        setShowPopup(true);
       }
     } catch (error) {
       console.log("Add Product Error:", error);
 
-      setMessage("Server error while adding product.");
-      setMessageType("error");
-
-      setTimeout(() => {
-        setMessage("");
-        setMessageType("");
-      }, 3000);
+      setPopupMessage("Server error while adding product.");
+      setPopupSuccess(false);
+      setShowPopup(true);
     }
   };
 
-  // =========================
   // RESET FORM
-  // =========================
-
   const resetForm = () => {
     setProductid("");
     setCategoryid("");
@@ -176,7 +120,6 @@ function AddProduct() {
     setDescription("");
     setRate("");
     setPhoto(null);
-    setStatus("");
 
     const photoInput = document.getElementById("photo");
 
@@ -184,88 +127,71 @@ function AddProduct() {
       photoInput.value = "";
     }
 
-    // Clear popup
-    setMessage("");
-    setMessageType("");
+    setShowPopup(false);
   };
-
-  // =========================
-  // UI
-  // =========================
 
   return (
     <>
       <div className="product-page">
-        {/* =========================
-            POPUP MESSAGE
-        ========================= */}
+        {/* POPUP MESSAGE */}
+        {showPopup && (
+          <div className="add-category-popup-overlay">
+            <div className="add-category-popup">
+              <div
+                className={`add-category-popup-icon ${
+                  popupSuccess ? "success" : "error"
+                }`}
+              >
+                {popupSuccess ? "✓" : "!"}
+              </div>
 
-        {message && (
-          <div className={`product-toast ${messageType}`}>
-            {/* ICON */}
+              <h2>{popupSuccess ? "Success!" : "Oops!"}</h2>
 
-            <div className="toast-icon">
-              {messageType === "success" ? "✓" : "!"}
+              <p>{popupMessage}</p>
+
+              <button
+                className="add-category-popup-btn"
+                onClick={() => setShowPopup(false)}
+              >
+                OK
+              </button>
             </div>
-
-            {/* MESSAGE */}
-
-            <div className="toast-content">
-              <strong>{messageType === "success" ? "Success" : "Error"}</strong>
-
-              <p>{message}</p>
-            </div>
-
-            {/* CLOSE */}
-
-            <button
-              type="button"
-              className="toast-close"
-              onClick={() => {
-                setMessage("");
-                setMessageType("");
-              }}
-            >
-              ×
-            </button>
           </div>
         )}
 
-        {/* =========================
-            PAGE HEADER
-        ========================= */}
-
+        {/* PAGE HEADER */}
         <div className="product-header">
-          <div>
+          <div className="product-title-section">
+            <div className="product-small-line"></div>
+
+            <p className="product-badge">☕ CAFE MANAGEMENT</p>
+
             <h1>Add Product</h1>
-            <p>Create a new product</p>
+
+            <p className="product-subtitle">
+              Create and manage your cafe products
+            </p>
           </div>
+
+          <div className="product-header-icon">☕</div>
         </div>
 
-        {/* =========================
-            FORM CARD
-        ========================= */}
-
+        {/* FORM CARD */}
         <div className="product-card">
           {/* CARD HEADER */}
-
           <div className="card-header">
+            <div className="product-plus-icon">+</div>
+
             <div>
               <h2>Product Information</h2>
-              <p>Enter product details below</p>
+              <p>Add a new product to your cafe menu</p>
             </div>
           </div>
 
-          {/* =========================
-              FORM
-          ========================= */}
-
+          {/* FORM */}
           <form onSubmit={insertProduct}>
             <div className="product-form-grid">
-              {/* =========================
-                  PRODUCT ID
-              ========================= */}
-
+              {/* PRODUCT ID */}
               <div className="form-group">
                 <label>Product ID</label>
 
@@ -280,10 +206,7 @@ function AddProduct() {
                 </div>
               </div>
 
-              {/* =========================
-                  CATEGORY
-              ========================= */}
-
+              {/* CATEGORY */}
               <div className="form-group">
                 <label>Category</label>
 
@@ -304,10 +227,7 @@ function AddProduct() {
                 </div>
               </div>
 
-              {/* =========================
-                  PRODUCT NAME
-              ========================= */}
-
+              {/* PRODUCT NAME */}
               <div className="form-group">
                 <label>Product Name</label>
 
@@ -322,16 +242,14 @@ function AddProduct() {
                 </div>
               </div>
 
-              {/* =========================
-                  QUANTITY
-              ========================= */}
-
+              {/* QUANTITY */}
               <div className="form-group">
                 <label>Quantity</label>
 
                 <div className="input-box">
                   <input
                     type="number"
+                    min="0"
                     placeholder="Enter quantity"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
@@ -340,10 +258,7 @@ function AddProduct() {
                 </div>
               </div>
 
-              {/* =========================
-                  DESCRIPTION
-              ========================= */}
-
+              {/* DESCRIPTION */}
               <div className="form-group full-width">
                 <label>Product Description</label>
 
@@ -357,10 +272,7 @@ function AddProduct() {
                 </div>
               </div>
 
-              {/* =========================
-                  RATE
-              ========================= */}
-
+              {/* RATE */}
               <div className="form-group">
                 <label>Product Rate</label>
 
@@ -375,10 +287,7 @@ function AddProduct() {
                 </div>
               </div>
 
-              {/* =========================
-                  PHOTO
-              ========================= */}
-
+              {/* PHOTO */}
               <div className="form-group">
                 <label>Product Photo</label>
 
@@ -392,42 +301,13 @@ function AddProduct() {
                   />
                 </div>
               </div>
-
-              {/* =========================
-                  STATUS
-              ========================= */}
-
-              <div className="form-group">
-                <label>Status</label>
-
-                <div className="input-box select-box">
-                  <select
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value)}
-                    required
-                  >
-                    <option value="">Select Status</option>
-
-                    <option value="active">Active</option>
-
-                    <option value="inactive">Inactive</option>
-                  </select>
-                </div>
-              </div>
             </div>
 
-            {/* =========================
-                BUTTONS
-            ========================= */}
-
+            {/* BUTTONS */}
             <div className="form-buttons">
-              {/* RESET */}
-
               <button type="button" className="reset-btn" onClick={resetForm}>
                 Reset
               </button>
-
-              {/* SAVE */}
 
               <button type="submit" className="submit-btn">
                 Save Product

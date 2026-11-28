@@ -454,3 +454,87 @@
     width: 100%;
   }
 }
+/* ADD CATEGORY POPUP */
+
+.add-category-popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 10, 35, 0.65);
+  backdrop-filter: blur(5px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.add-category-popup {
+  background: #fff;
+  width: 360px;
+  max-width: 90%;
+  padding: 30px;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+  animation: addCategoryPopupShow 0.3s ease;
+}
+
+.add-category-popup-icon {
+  height: 65px;
+  width: 65px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: bold;
+  margin: 0 auto 15px;
+}
+
+.add-category-popup-icon.success {
+  background: #e8f7ed;
+  color: #269653;
+}
+
+.add-category-popup-icon.error {
+  background: #fbe9ee;
+  color: #a83252;
+}
+
+.add-category-popup h2 {
+  color: #3d0f50;
+  margin-bottom: 10px;
+}
+
+.add-category-popup p {
+  color: #777;
+  margin-bottom: 22px;
+  line-height: 1.6;
+}
+
+.add-category-popup-btn {
+  background: #3d0f50;
+  color: #fff;
+  border: none;
+  padding: 11px 30px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.add-category-popup-btn:hover {
+  background: #6a287f;
+  transform: translateY(-2px);
+}
+
+@keyframes addCategoryPopupShow {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

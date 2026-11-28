@@ -13,6 +13,9 @@ function EditCategory() {
   });
 
   const [newPhoto, setNewPhoto] = useState(null);
+  const [showPopup, setShowPopup] = useState(false);
+  const [popupMessage, setPopupMessage] = useState("");
+  const [popupSuccess, setPopupSuccess] = useState(false);
 
   // ===============================
   // FETCH CATEGORY
@@ -56,15 +59,19 @@ function EditCategory() {
       const data = await response.json();
 
       if (response.ok) {
-        alert("Category updated successfully");
-
-        navigate("/admin/view-category");
+        setPopupMessage("Category updated successfully!");
+        setPopupSuccess(true);
+        setShowPopup(true);
       } else {
-        alert(data.message || "Update failed");
+        setPopupMessage(data.message || "Update failed");
+        setPopupSuccess(false);
+        setShowPopup(true);
       }
     } catch (error) {
       console.log(error);
-      alert("Server error");
+      setPopupMessage("Server error");
+      setPopupSuccess(false);
+      setShowPopup(true);
     }
   };
 
@@ -145,6 +152,34 @@ function EditCategory() {
           </div>
         </form>
       </div>
+      {showPopup && (
+        <div className="edit-popup-overlay">
+          <div className="edit-popup-box">
+            <div
+              className={`edit-popup-icon ${popupSuccess ? "success" : "error"}`}
+            >
+              {popupSuccess ? "✓" : "!"}
+            </div>
+
+            <h2>{popupSuccess ? "Success!" : "Oops!"}</h2>
+
+            <p>{popupMessage}</p>
+
+            <button
+              className="edit-popup-btn"
+              onClick={() => {
+                setShowPopup(false);
+
+                if (popupSuccess) {
+                  navigate("/admin/category/view");
+                }
+              }}
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

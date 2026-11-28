@@ -196,6 +196,21 @@ app.get("/api/category", async (req, res) => {
   }
 });
 
+// ==========================================
+// AUTOMATIC PRODUCT STATUS
+// ==========================================
+
+const getProductStatus = (quantity) => {
+  const qty = Number(quantity);
+
+  if (qty <= 0) {
+    return "Out of Stock";
+  } else if (qty <= 5) {
+    return "Low Stock";
+  } else {
+    return "Available";
+  }
+};
 // =====================================================
 // PRODUCT INSERT
 // =====================================================
@@ -205,16 +220,8 @@ app.post("/api/product", upload.single("photo"), async (req, res) => {
     console.log("Product Body:", req.body);
     console.log("Product File:", req.file);
 
-    const {
-      productid,
-      categoryid,
-      pname,
-      quantity,
-      description,
-      rate,
-      status,
-    } = req.body;
-
+    const { productid, categoryid, pname, quantity, description, rate } =
+      req.body;
     // Check Product Photo
 
     if (!req.file) {
@@ -227,22 +234,16 @@ app.post("/api/product", upload.single("photo"), async (req, res) => {
 
     const product = new Product({
       productid: productid,
-
       categoryid: categoryid,
-
       pname: pname,
-
-      quantity: quantity,
-
+      quantity: Number(quantity),
       description: description,
-
-      rate: rate,
-
+      rate: Number(rate),
       photo: req.file.filename,
 
-      status: status,
+      // Automatic Status
+      status: getProductStatus(quantity),
     });
-
     // Save Product
 
     await product.save();
@@ -663,52 +664,169 @@ app.post("/api/order", async (req, res) => {
       });
     }
 
-    const { items, phone, address, paymentMethod, totalAmount } = req.body;
+    const {
+      items,
+      phone,
+      address,
+      pincode,
+      landmark,
+      deliveryType,
+      paymentMethod,
+    } = req.body;
 
-    if (!items || items.length === 0) {
+    // Validate cart
+    if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({
         message: "Cart is empty",
       });
     }
 
-    const orderItems = items.map((item) => ({
-      productId: item._id,
-      pname: item.pname,
-      rate: Number(item.rate),
-      quantity: Number(item.quantity),
-      photo: item.photo,
-    }));
+    if (!phone || !/^[0-9]{10}$/.test(String(phone))) {
+      return res.status(400).json({
+        message: "Enter a valid 10-digit mobile number",
+      });
+    }
+
+    const selectedDelivery = deliveryType || "Home Delivery";
+
+    if (!["Home Delivery", "Cafe Pickup"].includes(selectedDelivery)) {
+      return res.status(400).json({
+        message: "Invalid delivery type",
+      });
+    }
+
+    if (
+      selectedDelivery === "Home Delivery" &&
+      (!address?.trim() || !/^[0-9]{6}$/.test(String(pincode || "")))
+    ) {
+      return res.status(400).json({
+        message: "Complete address and valid 6-digit PIN code are required",
+      });
+    }
+
+    // Online payment needs a real payment gateway.
+    if (paymentMethod !== "Cash on Delivery") {
+      return res.status(400).json({
+        message:
+          "Online payment is not enabled yet. Please use Cash on Delivery.",
+      });
+    }
+
+    // Build order items and calculate price on the server.
+    const orderItems = [];
+    let calculatedTotal = 0;
+
+    for (const item of items) {
+      const product = await Product.findById(item._id);
+
+      if (!product) {
+        return res.status(400).json({
+          message: "One of the selected products no longer exists",
+        });
+      }
+
+      const quantity = Number(item.quantity);
+
+      if (!Number.isInteger(quantity) || quantity < 1) {
+        return res.status(400).json({
+          message: "Invalid product quantity",
+        });
+      }
+
+      const rate = Number(product.rate);
+
+      if (!Number.isFinite(rate) || rate < 0) {
+        return res.status(400).json({
+          message: "Invalid product price",
+        });
+      }
+
+      calculatedTotal += rate * quantity;
+
+      orderItems.push({
+        productId: product._id,
+        pname: product.pname,
+        rate,
+        quantity,
+        photo: product.photo,
+      });
+    }
 
     const order = new Order({
       userId: req.session.user.id,
-
       items: orderItems,
-
-      phone: phone,
-
-      address: address,
-
-      paymentMethod: paymentMethod,
-
-      totalAmount: Number(totalAmount),
-
+      phone: String(phone),
+      address:
+        selectedDelivery === "Cafe Pickup" ? "Cafe Pickup" : address.trim(),
+      pincode: selectedDelivery === "Home Delivery" ? String(pincode) : "",
+      landmark:
+        selectedDelivery === "Home Delivery"
+          ? String(landmark || "").trim()
+          : "",
+      deliveryType: selectedDelivery,
+      paymentMethod: "Cash on Delivery",
+      totalAmount: calculatedTotal,
       status: "Pending",
     });
 
     await order.save();
 
-    res.status(201).json({
+    return res.status(201).json({
       message: "Order placed successfully",
-      order: order,
+      order,
     });
   } catch (error) {
-    console.log("Order Error:", error);
+    console.error("Order Error:", error);
 
-    res.status(500).json({
+    return res.status(500).json({
       message: "Unable to place order",
     });
   }
 });
+
+app.put("/api/orders/:id/status", async (req, res) => {
+  try {
+    const { status } = req.body;
+
+    const allowedStatuses = [
+      "Pending",
+      "Confirmed",
+      "Preparing",
+      "Delivered",
+      "Cancelled",
+    ];
+
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        message: "Invalid order status",
+      });
+    }
+
+    const order = await Order.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true, runValidators: true },
+    );
+
+    if (!order) {
+      return res.status(404).json({
+        message: "Order not found",
+      });
+    }
+
+    res.json({
+      message: "Order status updated successfully",
+      order,
+    });
+  } catch (error) {
+    console.error("Update Order Status Error:", error);
+
+    res.status(500).json({
+      message: "Failed to update order status",
+    });
+  }
+});
+
 // ==========================================
 // GET ALL ORDERS - ADMIN
 // ==========================================
@@ -727,36 +845,89 @@ app.get("/api/orders", async (req, res) => {
     });
   }
 });
-// ==========================================
-// GET MY ORDERS - LOGGED IN USER
-// ==========================================
+
+/* ==========================================
+   GET MY ORDERS - LOGGED IN USER
+========================================== */
 
 app.get("/api/my-orders", async (req, res) => {
   try {
     // Check login session
-    if (!req.session.user) {
+    if (!req.session?.user) {
       return res.status(401).json({
         message: "Please login first",
       });
     }
 
-    // Logged in user ki ID
-    const userId = req.session.user.id;
+    // Get logged-in user's ID
+    const userId = req.session.user.id || req.session.user._id;
 
-    // Sirf current user ke orders
+    // Fetch only this user's orders
     const orders = await Order.find({
       userId: userId,
     }).sort({ createdAt: -1 });
 
-    res.status(200).json(orders);
+    return res.status(200).json(orders);
   } catch (error) {
-    console.log("My Orders Error:", error);
+    console.error("My Orders Error:", error);
 
-    res.status(500).json({
+    return res.status(500).json({
       message: "Unable to fetch your orders",
     });
   }
 });
+
+/* ==========================================
+   CANCEL MY ORDER
+========================================== */
+
+app.put("/api/my-orders/:id/cancel", async (req, res) => {
+  try {
+    if (!req.session?.user) {
+      return res.status(401).json({
+        message: "Please login first",
+      });
+    }
+
+    const userId = req.session.user.id || req.session.user._id;
+    const orderId = req.params.id;
+
+    // Find an order belonging to this logged-in user only
+    const order = await Order.findOne({
+      _id: orderId,
+      userId: userId,
+    });
+
+    if (!order) {
+      return res.status(404).json({
+        message: "Order not found",
+      });
+    }
+
+    // Allow cancellation only before preparation starts
+    if (!["Pending", "Confirmed"].includes(order.status)) {
+      return res.status(400).json({
+        message:
+          "This order can no longer be cancelled. Please contact the cafe.",
+      });
+    }
+
+    order.status = "Cancelled";
+    await order.save();
+
+    return res.status(200).json({
+      message: "Order cancelled successfully",
+      order,
+    });
+  } catch (error) {
+    console.error("Cancel Order Error:", error);
+
+    return res.status(500).json({
+      message: "Unable to cancel order",
+    });
+  }
+});
+
 // ===============================
 // SERVER
 // ===============================

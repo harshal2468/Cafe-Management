@@ -700,30 +700,26 @@
 ===================================================== */
 
 .direction-btn {
-  margin-top: 10px;
-
-  padding: 11px 22px;
-
-  border: 1px solid #e3a0bc;
-
-  border-radius: 6px;
-
-  background: transparent;
-
-  color: white;
-
-  font-size: 12px;
-
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 28px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 30px;
+  background: #3d0f50;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
-
-  transition: 0.35s ease;
+  transition: all 0.3s ease;
 }
 
 .direction-btn:hover {
-  background: #c02b69;
-
-  border-color: #c02b69;
-
+  background: #6d28d9;
+  color: #ffffff;
   transform: translateY(-3px);
 }
 

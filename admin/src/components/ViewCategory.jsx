@@ -5,6 +5,8 @@ import { useNavigate } from "react-router-dom";
 function ViewCategory() {
   const [categories, setCategories] = useState([]);
   const navigate = useNavigate();
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
+  const [selectedCategoryId, setSelectedCategoryId] = useState(null);
 
   const fetchCategories = async () => {
     try {
@@ -24,14 +26,6 @@ function ViewCategory() {
     }
   };
   const deleteCategory = async (categoryid) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this category?",
-    );
-
-    if (!confirmDelete) {
-      return;
-    }
-
     try {
       const response = await fetch(
         `http://localhost:5000/api/category/${categoryid}`,
@@ -43,9 +37,8 @@ function ViewCategory() {
       const data = await response.json();
 
       if (response.ok) {
-        alert("Category deleted successfully");
-
-        // list refresh
+        setShowDeletePopup(false);
+        setSelectedCategoryId(null);
         fetchCategories();
       } else {
         alert(data.message || "Delete failed");
@@ -134,7 +127,10 @@ function ViewCategory() {
 
                       <button
                         className="delete-btn"
-                        onClick={() => deleteCategory(category.categoryid)}
+                        onClick={() => {
+                          setSelectedCategoryId(category.categoryid);
+                          setShowDeletePopup(true);
+                        }}
                       >
                         🗑 Delete
                       </button>
@@ -152,6 +148,39 @@ function ViewCategory() {
           </table>
         </div>
       </div>
+      {showDeletePopup && (
+        <div className="delete-popup-overlay">
+          <div className="delete-popup">
+            <div className="delete-popup-icon">!</div>
+
+            <h2>Delete Category?</h2>
+
+            <p>
+              Are you sure you want to delete this category? This action cannot
+              be undone.
+            </p>
+
+            <div className="delete-popup-buttons">
+              <button
+                className="cancel-popup-btn"
+                onClick={() => {
+                  setShowDeletePopup(false);
+                  setSelectedCategoryId(null);
+                }}
+              >
+                Cancel
+              </button>
+
+              <button
+                className="confirm-popup-btn"
+                onClick={() => deleteCategory(selectedCategoryId)}
+              >
+                Yes, Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
