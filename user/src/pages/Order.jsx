@@ -52,6 +52,7 @@ function Order() {
         if (active) {
           setUser(data.user);
           setCart(savedCart);
+          setPhone(data.user.mobile || "");
           setLoading(false);
         }
       } catch (error) {

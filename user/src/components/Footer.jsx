@@ -49,9 +49,27 @@ function Footer() {
           </p>
 
           <div className="social-links">
-            <a href="#instagram">Instagram</a>
-            <a href="#facebook">Facebook</a>
-            <a href="#twitter">Twitter</a>
+            <a
+              href="https://instagram.com"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Instagram
+            </a>
+            <a
+              href="https://facebook.com"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Facebook
+            </a>
+            <a
+              href="https://twitter.com"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Twitter
+            </a>
           </div>
         </div>
 
@@ -65,19 +83,6 @@ function Footer() {
             <Link to="/category">Categories</Link>
             <Link to="/about">About Us</Link>
             <Link to="/contact">Contact</Link>
-          </div>
-        </div>
-
-        {/* Services */}
-        <div className="footer-section">
-          <h3>Our Services</h3>
-
-          <div className="footer-links">
-            <Link to="/products">Fresh Coffee</Link>
-            <Link to="/products">Food & Snacks</Link>
-            <Link to="/products">Desserts</Link>
-            <Link to="/products">Special Offers</Link>
-            <Link to="/products">Online Orders</Link>
           </div>
         </div>
 
